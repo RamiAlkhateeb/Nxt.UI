@@ -158,6 +158,15 @@
       return true;
     },
 
+    /** Enter sends in NxtComposer, so the browser must not also add a line break (Shift+Enter still does). */
+    composerKeys(textarea) {
+      if (!textarea || textarea._nxtComposerKeys) return;
+      textarea._nxtComposerKeys = true;
+      textarea.addEventListener("keydown", e => {
+        if (e.key === "Enter" && !e.shiftKey && !e.isComposing) e.preventDefault();
+      });
+    },
+
     /** The browser's preferred language tag, e.g. "ar-SA". */
     browserLanguage() {
       return navigator.language || "";

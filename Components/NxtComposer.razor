@@ -8,7 +8,7 @@
    (mic → stop while recording) and a send button. Used by AiChat and by app quick-entry boxes,
    so every app types and talks to its assistant the same way. Position it with CssClass. *@
 <div class="nxt-composer @(isListening ? "is-listening" : "") @CssClass" dir="@Locale.Direction">
-    <textarea class="nxt-composer-input" dir="auto" rows="@Rows"
+    <textarea @ref="input" class="nxt-composer-input" dir="auto" rows="@Rows"
               value="@Value" @oninput="HandleInput" @onkeydown="HandleKeyDown"
               placeholder="@(isListening ? L["listening"] : Placeholder ?? L["ai_placeholder"])"
               aria-label="@(Placeholder ?? L["ai_placeholder"])"></textarea>
@@ -50,6 +50,7 @@
     [Parameter] public string? SpeechLanguage { get; set; }
     [Parameter] public string CssClass { get; set; } = "";
 
+    private ElementReference input;
     private bool speechSupported;
     private bool isListening;
     private string textBeforeDictation = "";
@@ -60,7 +61,9 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender || !ShowMic) return;
+        if (!firstRender) return;
+        await JS.InvokeVoidAsync("nxt.composerKeys", input);
+        if (!ShowMic) return;
         speechSupported = await JS.InvokeAsync<bool>("nxt.speech.isSupported");
         if (speechSupported) StateHasChanged();
     }

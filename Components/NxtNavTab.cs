@@ -23,6 +23,18 @@ public sealed record NxtNavTab(string Href, string Label, RenderFragment Icon)
     /// <summary>Read aloud after the label, e.g. what the dot means.</summary>
     public string? Note { get; init; }
 
+    /// <summary>Set it for a tab that does something on this page: it is a button then, and <see cref="Href"/> only names it.</summary>
+    public EventCallback OnClick { get; init; }
+
+    /// <summary>For a button: it opens a sheet or dialog, which screen readers say.</summary>
+    public bool OpensDialog { get; init; }
+
+    /// <summary>For a button: lit, because what it stands for is on, e.g. a running timer.</summary>
+    public bool On { get; init; }
+
+    /// <summary>Only the icon shows. The label is still read aloud.</summary>
+    public bool IconOnly { get; init; }
+
     /// <summary>Whether <paramref name="path"/> (relative, without query) is this tab's page or belongs to it.</summary>
     public bool Holds(string path) => IsOrIsBelow(path, Href) || Children.Any(child => IsOrIsBelow(path, child));
 

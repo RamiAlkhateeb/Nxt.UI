@@ -1,0 +1,18 @@
+@namespace Nxt.UI.Components
+
+@* The on/off switch alone, for a row the app lays out itself. NxtSwitch is this with its label. *@
+<input type="checkbox" role="switch" class="nxt-switch @(Native ? "is-native" : "") @CssClass" switch="@(Native ? "" : null)" checked="@Value" aria-checked="@(Value ? "true" : "false")"
+       disabled="@Disabled" @onchange="Toggle" @attributes="AdditionalAttributes" />
+
+@code {
+    [Parameter] public bool Value { get; set; }
+    [Parameter] public EventCallback<bool> ValueChanged { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    /// <summary>On iPhone, Safari's own switch, with its haptic. Other browsers draw ours.</summary>
+    [Parameter] public bool Native { get; set; }
+    [Parameter] public string CssClass { get; set; } = "";
+    /// <summary>aria-label or aria-describedby, when no label is around it.</summary>
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private Task Toggle(ChangeEventArgs e) => ValueChanged.InvokeAsync(e.Value is true);
+}

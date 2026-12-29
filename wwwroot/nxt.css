@@ -150,22 +150,25 @@ body {
 .nxt-button-danger { background: var(--nxt-danger-soft); color: var(--nxt-danger); }
 
 .nxt-icon-button {
-    width: 44px; height: 44px; flex: 0 0 auto;
+    width: var(--nxt-icon-button-size); height: var(--nxt-icon-button-size); flex: 0 0 auto;
     display: inline-grid; place-items: center;
     padding: 0; border: 0; border-radius: 50%;
-    background: var(--nxt-inset); color: var(--nxt-text);
+    background: var(--nxt-icon-button-bg); color: var(--nxt-icon-button-ink);
     cursor: pointer; text-decoration: none;
     transition: background-color .15s ease, transform .15s ease;
 }
-.nxt-icon-button:hover { background: var(--nxt-accent-soft); color: var(--nxt-accent); }
-.nxt-icon-button:active:not(:disabled) { transform: scale(.94); }
+.nxt-icon-button:hover { background: var(--nxt-icon-button-hover); color: var(--nxt-icon-button-ink-hover); }
+.nxt-icon-button:active:not(:disabled) { transform: scale(var(--nxt-icon-button-press)); }
 .nxt-icon-button:disabled { opacity: .5; cursor: not-allowed; }
 .nxt-icon-button.is-accent { background: var(--nxt-accent); color: var(--nxt-on-accent); }
 .nxt-icon.is-filled { fill: currentColor; }
 .nxt-icon { width: 1em; height: 1em; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .nxt-icon-button svg {
-    width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+    width: var(--nxt-icon-button-icon); height: var(--nxt-icon-button-icon); fill: none; stroke: currentColor; stroke-width: var(--nxt-icon-button-stroke); stroke-linecap: round; stroke-linejoin: round;
 }
+/* A filled icon says so itself, and has no line unless it asks for one. */
+.nxt-icon-button svg[fill="currentColor"] { fill: currentColor; }
+.nxt-icon-button svg[fill="currentColor"]:not([stroke]) { stroke: none; }
 [dir="rtl"] .nxt-back svg { transform: scaleX(-1); }
 
 /* ---------- Cards, header, inputs, chips ---------- */
@@ -220,21 +223,24 @@ body {
 .nxt-chip.active { background: var(--nxt-ink); color: var(--nxt-on-ink); }
 
 .nxt-segmented {
-    display: flex; flex-wrap: wrap; gap: 4px;
-    padding: 4px;
-    background: var(--nxt-inset);
-    border-radius: var(--nxt-radius-pill);
+    display: flex; flex-wrap: wrap; gap: var(--nxt-segmented-gap);
+    padding: var(--nxt-segmented-pad);
+    background: var(--nxt-segmented-bg);
+    border-radius: var(--nxt-segmented-radius);
 }
-.nxt-segmented button {
-    flex: 1 1 0; min-height: 40px; min-width: max-content;
-    border: 0; border-radius: var(--nxt-radius-pill);
-    background: transparent; color: var(--nxt-text-2);
-    padding: 6px 14px;
-    font: inherit; font-size: 14px; font-weight: 700;
-    cursor: pointer; white-space: nowrap;
+.nxt-segmented label {
+    position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px;
+    flex: 1 1 0; min-height: var(--nxt-segmented-h); min-width: max-content;
+    border-radius: var(--nxt-segmented-item-radius);
+    color: var(--nxt-segmented-ink);
+    padding: var(--nxt-segmented-item-pad);
+    font-size: var(--nxt-segmented-size); font-weight: var(--nxt-segmented-weight);
+    cursor: pointer; white-space: nowrap; text-align: center;
     transition: background-color .15s ease, color .15s ease;
 }
-.nxt-segmented button.active { background: var(--nxt-ink); color: var(--nxt-on-ink); box-shadow: var(--nxt-shadow-sm); }
+.nxt-segmented input { position: absolute; inset: 0; margin: 0; opacity: 0; pointer-events: none; }
+.nxt-segmented label:has(:focus-visible) { outline: 2px solid var(--nxt-accent); outline-offset: 2px; }
+.nxt-segmented label.active { background: var(--nxt-segmented-on); color: var(--nxt-segmented-ink-on); font-weight: var(--nxt-segmented-weight-on); box-shadow: var(--nxt-segmented-shadow); }
 
 /* ---------- Progress ring, stat tiles, lists, switches, stepper ---------- */
 .nxt-ring { position: relative; width: var(--nxt-ring-size); height: var(--nxt-ring-size); max-width: 100%; aspect-ratio: 1; margin-inline: auto; }
@@ -245,9 +251,10 @@ body {
 @media (prefers-reduced-motion: reduce) { .nxt-ring-value { transition: none; } }
 
 .nxt-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 10px; }
-.nxt-stat-tile { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px 14px; background: var(--nxt-card); border: 1px solid var(--nxt-border); border-radius: var(--nxt-radius-md); box-shadow: var(--nxt-shadow-sm); }
+.nxt-stat-tile { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px 14px; background: var(--nxt-card); border: 1px solid var(--nxt-border); border-radius: var(--nxt-stat-radius); box-shadow: var(--nxt-stat-shadow); }
 .nxt-stat-label { font-size: 12px; color: var(--nxt-text-2); }
-.nxt-stat-value { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: start; }
+.nxt-stat-value small { font-size: 13px; font-weight: 700; color: var(--nxt-text-2); }
+.nxt-stat-value { font-size: var(--nxt-stat-size); font-weight: var(--nxt-stat-weight); font-variant-numeric: tabular-nums; text-align: start; }
 
 .nxt-list { display: flex; flex-direction: column; }
 .nxt-list > * + * { border-top: 1px solid var(--nxt-border); }
@@ -259,17 +266,24 @@ body {
 .nxt-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; font-size: 15px; cursor: pointer; }
 .nxt-switch-text { display: flex; flex-direction: column; gap: 2px; }
 .nxt-switch-text small { color: var(--nxt-text-2); font-size: 12px; }
+.nxt-switch { flex: 0 0 auto; margin: 0; cursor: pointer; accent-color: var(--nxt-switch-on); }
+/* Safari's own switch (Native) keeps its look; it is the only browser with ::thumb. */
+.nxt-switch:not(.is-native) { appearance: none; -webkit-appearance: none; }
+@supports not selector(::thumb) { .nxt-switch.is-native { appearance: none; -webkit-appearance: none; } }
 .nxt-switch {
-    appearance: none; -webkit-appearance: none; flex: 0 0 auto; margin: 0;
-    position: relative; width: 50px; height: 30px; border-radius: var(--nxt-radius-pill);
-    background: var(--nxt-border); cursor: pointer; transition: background-color .18s ease;
+    position: relative; width: var(--nxt-switch-w); height: var(--nxt-switch-h); border-radius: var(--nxt-radius-pill);
+    background: var(--nxt-switch-off); transition: background-color .18s ease;
 }
 .nxt-switch::after {
-    content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 24px; height: 24px; border-radius: 50%;
-    background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: inset-inline-start .18s ease;
+    content: ""; position: absolute; top: var(--nxt-switch-pad); inset-inline-start: var(--nxt-switch-pad); width: var(--nxt-switch-knob); height: var(--nxt-switch-knob); border-radius: 50%;
+    background: var(--nxt-switch-knob-bg); box-shadow: var(--nxt-switch-knob-shadow); transition: inset-inline-start .18s ease;
 }
-.nxt-switch:checked { background: var(--nxt-accent); }
-.nxt-switch:checked::after { inset-inline-start: 23px; }
+.nxt-switch:checked { background: var(--nxt-switch-on); }
+.nxt-switch:checked::after { inset-inline-start: calc(var(--nxt-switch-w) - var(--nxt-switch-knob) - var(--nxt-switch-pad)); }
+@supports selector(::thumb) {
+    .nxt-switch.is-native, .nxt-switch.is-native:checked { width: auto; height: auto; border-radius: 0; background: none; }
+    .nxt-switch.is-native::after { content: none; }
+}
 .nxt-switch:focus-visible { outline: 2px solid var(--nxt-accent); outline-offset: 2px; }
 .nxt-switch:disabled { opacity: .5; cursor: not-allowed; }
 
@@ -315,39 +329,44 @@ body {
 @keyframes nxt-spin { to { transform: rotate(360deg); } }
 
 /* ---------- Bottom sheet ---------- */
-.nxt-sheet-backdrop { position: fixed; inset: 0; z-index: 1200; background: var(--nxt-backdrop); display: flex; align-items: flex-end; justify-content: center; animation: nxt-fade .18s ease; }
+.nxt-sheet-backdrop { position: fixed; inset: 0; z-index: 1200; background: var(--nxt-backdrop); display: flex; align-items: var(--nxt-sheet-align); justify-content: center; animation: nxt-fade .18s ease; }
 .nxt-sheet {
-    width: min(var(--nxt-max-width), 100%); max-height: 90dvh; overflow-y: auto;
-    background: var(--nxt-card); color: var(--nxt-text);
-    border-radius: var(--nxt-radius-xl) var(--nxt-radius-xl) 0 0;
-    padding: 10px 16px calc(18px + env(safe-area-inset-bottom));
-    box-shadow: 0 -12px 40px rgba(0, 0, 0, .18);
+    width: min(var(--nxt-sheet-max), 100%); max-height: var(--nxt-sheet-h); overflow-y: auto;
+    background: var(--nxt-sheet-bg); color: var(--nxt-text);
+    border-radius: var(--nxt-sheet-radius);
+    padding: var(--nxt-sheet-pad);
+    box-shadow: var(--nxt-sheet-shadow);
     animation: nxt-sheet-in .24s cubic-bezier(.2, .8, .2, 1);
 }
 .nxt-sheet-handle { width: 42px; height: 4px; border-radius: 9px; background: var(--nxt-border); margin: 0 auto 12px; }
 .nxt-sheet-eyebrow { color: var(--nxt-text-2); font-size: 13px; margin: 0; }
 .nxt-sheet h2 { font-size: 19px; margin: 3px 0 14px; }
+.nxt-sheet:focus { outline: 0; }
+.nxt-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.nxt-sheet-close { flex: none; display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.nxt-sheet-close .nxt-icon { width: 20px; height: 20px; }
 @keyframes nxt-fade { from { opacity: 0; } }
 @keyframes nxt-sheet-in { from { transform: translateY(40px); opacity: .4; } }
 
 /* ---------- Toast & version banner ---------- */
+/* --nxt-toast-bg and --nxt-toast-ink: unless an app sets them, the opposite of the page in both themes. */
 .nxt-toast {
-    position: fixed; z-index: 1300;
+    position: fixed; z-index: 1300; box-sizing: border-box;
     inset-inline: 0; margin-inline: auto;
-    bottom: calc(var(--nxt-bottom-nav-h) + 16px + env(safe-area-inset-bottom));
-    width: min(calc(100% - 32px), 480px);
-    background: var(--nxt-ink); color: var(--nxt-on-ink);
-    border-radius: var(--nxt-radius-md);
+    bottom: var(--nxt-toast-bottom);
+    width: var(--nxt-toast-w);
+    background: var(--nxt-toast-bg, var(--nxt-ink)); color: var(--nxt-toast-ink, var(--nxt-on-ink));
+    border-radius: var(--nxt-toast-radius);
     padding: var(--nxt-space-3) var(--nxt-space-4);
-    box-shadow: var(--nxt-shadow-lg);
+    box-shadow: var(--nxt-toast-shadow);
     text-align: center; font-size: 14px; font-weight: 600;
     animation: nxt-toast-in .2s ease;
     cursor: pointer;
 }
-:root[data-theme="dark"] .nxt-toast { background: var(--nxt-text); color: var(--nxt-page); }
+:root[data-theme="dark"] .nxt-toast { background: var(--nxt-toast-bg, var(--nxt-text)); color: var(--nxt-toast-ink, var(--nxt-page)); }
 .nxt-toast.is-error { background: var(--nxt-danger); color: #fff; }
 .nxt-toast.has-action { display: flex; align-items: center; gap: var(--nxt-space-3); text-align: start; padding-block: 6px; padding-inline-end: 6px; }
-.nxt-toast.has-action > span { flex: 1 1 auto; }
+.nxt-toast.has-action > span { flex: 1 1 auto; min-width: 0; }
 .nxt-toast-action { flex: 0 0 auto; min-height: 40px; padding-inline: 14px; border: 0; border-radius: var(--nxt-radius-sm); background: transparent; color: var(--nxt-accent); font: inherit; font-weight: 800; cursor: pointer; }
 .nxt-toast-action:hover, .nxt-toast-action:focus-visible { background: rgba(255,255,255,.12); }
 @keyframes nxt-toast-in { from { opacity: 0; transform: translateY(8px); } }
@@ -405,11 +424,13 @@ body {
 .nxt-carousel-track { display: flex; direction: ltr; transition: transform .35s ease; }
 .nxt-carousel-slide { flex: 0 0 100%; min-width: 100%; display: flex; flex-direction: column; }
 .nxt-carousel-copy { text-align: center; padding: 10px 14px 12px; display: grid; justify-items: center; gap: 4px; }
-.nxt-carousel-copy h3 { margin: 0; font-size: 16px; }
+.nxt-carousel-copy h2 { margin: 0; font-size: 16px; }
+.nxt-carousel-copy p { margin: 0; color: var(--nxt-text-2); font-size: 14px; line-height: 1.5; }
 .nxt-carousel-img { display: block; width: 100%; max-height: 52dvh; object-fit: contain; background: var(--nxt-card); }
 .nxt-carousel-dots { display: flex; justify-content: center; gap: 6px; }
-.nxt-carousel-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--nxt-border); transition: width .2s ease, background-color .2s ease; }
-.nxt-carousel-dots span.active { width: 18px; border-radius: 3px; background: var(--nxt-accent); }
+.nxt-carousel-dots button { padding: 0; border: 0; cursor: pointer; }
+.nxt-carousel-dots > * { width: 6px; height: 6px; border-radius: 50%; background: var(--nxt-border); transition: width .2s ease, background-color .2s ease; }
+.nxt-carousel-dots .active { width: 18px; border-radius: 3px; background: var(--nxt-accent); }
 .nxt-carousel-actions { display: flex; gap: 10px; }
 .nxt-carousel-actions > * { flex: 1 1 0; }
 
@@ -510,4 +531,329 @@ body {
 @media (prefers-reduced-motion: reduce) {
     .nxt-orb-core, .nxt-orb-core svg, .nxt-orb-ring, .nxt-orb-orbit, .nxt-spark, .nxt-skeleton-line, .nxt-dots i, .nxt-composer-mic.listening { animation: none; }
     .nxt-spark { opacity: .8; }
+}
+
+/* ==========================================================================
+   The app's shell: bottom navigation, profile button, menus, dialogs, offer cards, the install guide, and the small controls.
+   Every app builds these from the same components. What makes them look like the app are the variables below: an app sets the ones
+   it wants different in its own :root, after this file.
+   ========================================================================== */
+:root {
+    /* NxtBottomNav: the bar */
+    --nxt-nav-position: fixed;             /* absolute, for an app whose frame is not the whole window */
+    --nxt-nav-gap: max(14px, env(safe-area-inset-bottom, 0px) - 8px);
+    --nxt-nav-side: 14px;
+    --nxt-nav-max: 480px;
+    --nxt-nav-h: 66px;
+    --nxt-nav-pad: 5px;
+    --nxt-nav-between: 0px;
+    --nxt-nav-radius: 26px;
+    --nxt-nav-solid: var(--nxt-card);
+    --nxt-nav-glass: var(--nxt-nav-solid); /* see-through, together with a filter */
+    --nxt-nav-filter: none;                /* e.g. blur(13px) */
+    --nxt-nav-edge: var(--nxt-border);
+    --nxt-nav-shadow: var(--nxt-shadow-lg);
+    --nxt-nav-fade: linear-gradient(to top, var(--nxt-page) 25%, transparent);
+    --nxt-nav-fade-h: 44px;
+    /* its tabs */
+    --nxt-nav-ink: var(--nxt-text-2);
+    --nxt-nav-ink-hover: var(--nxt-nav-ink);
+    --nxt-nav-ink-on: var(--nxt-text);
+    --nxt-nav-size: 12px;
+    --nxt-nav-line: 1.35;
+    --nxt-nav-weight: 600;
+    --nxt-nav-weight-on: var(--nxt-nav-weight);
+    --nxt-nav-tab-pad: 0px;
+    --nxt-nav-tab-gap: 1px;
+    --nxt-nav-tab-radius: 21px;
+    --nxt-nav-icon: 22px;
+    --nxt-nav-stroke: 2;
+    --nxt-nav-stroke-on: var(--nxt-nav-stroke);
+    --nxt-nav-press: .88;                  /* the icon under the finger; 1 keeps it still */
+    --nxt-nav-mark: var(--nxt-inset);      /* the shape behind the open tab or its icon */
+    --nxt-nav-mark-ink: currentColor;
+    --nxt-nav-mark-w: 60px;                /* behind the icon only */
+    --nxt-nav-mark-h: 30px;
+    /* its button in the middle */
+    --nxt-nav-action: var(--nxt-accent);
+    --nxt-nav-action-ink: var(--nxt-on-accent);
+    --nxt-nav-action-shadow: none;
+    --nxt-nav-action-press: scale(.95);
+    /* the column at the side, on wide screens */
+    --nxt-nav-side-w: 236px;
+    --nxt-nav-side-bg: var(--nxt-card);
+    --nxt-nav-side-ink: var(--nxt-text-2);
+    --nxt-nav-side-ink-on: var(--nxt-text);
+    --nxt-nav-side-mark: var(--nxt-inset);
+
+    --nxt-nav-dot: var(--nxt-danger);      /* something there needs a look */
+
+    /* NxtAvatar and NxtProfileButton */
+    --nxt-avatar-bg: var(--nxt-inset);
+    --nxt-avatar-ink: var(--nxt-text);
+    --nxt-avatar-figure: 56%;
+    --nxt-profile-size: 48px;
+    --nxt-profile-pad: 3px;
+    --nxt-profile-bg: var(--nxt-card);
+    --nxt-profile-shadow: 0 0 0 .5px rgb(0 0 0 / .08), 0 1px 2px rgb(0 0 0 / .1), 0 5px 14px rgb(0 0 0 / .15);
+    --nxt-profile-shadow-on: 0 0 0 .5px rgb(0 0 0 / .14), 0 1px 2px rgb(0 0 0 / .08);
+    --nxt-profile-press: .95;
+    --nxt-profile-open: .95;               /* while its menu is open; 1 keeps its size */
+
+    /* NxtPopover and NxtMenuItem */
+    --nxt-popover-bg: var(--nxt-card);
+    --nxt-popover-shadow: 0 0 0 1px var(--nxt-border), 0 18px 44px rgb(0 0 0 / .22);
+    --nxt-menu-h: 46px;
+    --nxt-menu-pad: 0 12px;
+    --nxt-menu-size: 16px;
+    --nxt-menu-weight: 500;
+    --nxt-menu-weight-2: 400;
+    --nxt-menu-icon: 21px;
+    --nxt-menu-ink-2: var(--nxt-text-2);
+    --nxt-menu-press: var(--nxt-inset);
+
+    /* NxtDialog */
+    --nxt-dialog-max: var(--nxt-max-width);
+    --nxt-dialog-h: 94%;
+    --nxt-dialog-radius: var(--nxt-radius-xl);
+    --nxt-dialog-bg: var(--nxt-card);
+    --nxt-dialog-backdrop: var(--nxt-backdrop);
+    --nxt-panel-top: 64px;
+    --nxt-panel-side: 16px;
+    --nxt-panel-w: 270px;
+    --nxt-panel-pad: 8px;
+    --nxt-panel-radius: 18px;
+    --nxt-panel-edge: var(--nxt-border);
+    --nxt-panel-bg: var(--nxt-dialog-bg);
+    --nxt-panel-shadow: 0 14px 40px rgb(0 0 0 / .3);
+    --nxt-panel-backdrop: rgb(0 0 0 / .25);
+
+    /* NxtBottomSheet */
+    --nxt-sheet-max: var(--nxt-max-width);
+    --nxt-sheet-h: 90dvh;
+    --nxt-sheet-pad: 10px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+    --nxt-sheet-radius: var(--nxt-radius-xl) var(--nxt-radius-xl) 0 0;
+    --nxt-sheet-bg: var(--nxt-card);
+    --nxt-sheet-shadow: 0 -12px 40px rgba(0, 0, 0, .18);
+    --nxt-sheet-align: flex-end;           /* center, for a dialog in the middle of a wide screen */
+
+    /* NxtOfferCard */
+    --nxt-offer-bg: var(--nxt-card);
+    --nxt-offer-radius: 20px;
+    --nxt-offer-pad: 16px;
+    --nxt-offer-gap: 12px 14px;
+    --nxt-offer-ink-2: var(--nxt-text-2);
+    --nxt-offer-actions: 4px 14px;
+
+    /* NxtInstallGuide, NxtInstallFilm, NxtSteps */
+    --nxt-install-ink: var(--nxt-accent);
+    --nxt-install-arrow: var(--nxt-step-on);
+    --nxt-step-size: 28px;
+    --nxt-step-font: 14px;
+    --nxt-step-weight: 700;
+    --nxt-step-on: var(--nxt-accent);      /* the step the recording is at */
+    --nxt-step-on-ink: var(--nxt-on-accent);
+    --nxt-step-done: var(--nxt-success);
+    --nxt-step-done-ink: #fff;
+    --nxt-film-radius: 18px;
+    --nxt-film-shape: auto;                /* its width / height, so nothing moves when it has loaded */
+
+    /* NxtIconButton */
+    --nxt-icon-button-size: 44px;
+    --nxt-icon-button-bg: var(--nxt-inset);
+    --nxt-icon-button-ink: var(--nxt-text);
+    --nxt-icon-button-hover: var(--nxt-accent-soft);
+    --nxt-icon-button-ink-hover: var(--nxt-accent);
+    --nxt-icon-button-icon: 20px;
+    --nxt-icon-button-stroke: 2.2;
+    --nxt-icon-button-press: .94;
+
+    /* NxtSegmented */
+    --nxt-segmented-bg: var(--nxt-inset);
+    --nxt-segmented-radius: var(--nxt-radius-pill);
+    --nxt-segmented-pad: 4px;
+    --nxt-segmented-gap: 4px;
+    --nxt-segmented-h: 40px;
+    --nxt-segmented-item-pad: 6px 14px;
+    --nxt-segmented-item-radius: var(--nxt-segmented-radius);
+    --nxt-segmented-size: 14px;
+    --nxt-segmented-weight: 700;
+    --nxt-segmented-weight-on: var(--nxt-segmented-weight);
+    --nxt-segmented-ink: var(--nxt-text-2);
+    --nxt-segmented-on: var(--nxt-ink);
+    --nxt-segmented-ink-on: var(--nxt-on-ink);
+    --nxt-segmented-shadow: var(--nxt-shadow-sm);
+
+    /* NxtSwitch and NxtToggle */
+    --nxt-switch-w: 50px;
+    --nxt-switch-h: 30px;
+    --nxt-switch-pad: 3px;
+    --nxt-switch-knob: 24px;
+    --nxt-switch-knob-bg: #fff;
+    --nxt-switch-knob-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+    --nxt-switch-off: var(--nxt-border);
+    --nxt-switch-on: var(--nxt-accent);
+
+    /* NxtStatTile */
+    --nxt-stat-size: 20px;
+    --nxt-stat-weight: 700;
+    --nxt-stat-radius: var(--nxt-radius-md);
+    --nxt-stat-shadow: var(--nxt-shadow-sm);
+
+    /* NxtToast (and --nxt-toast-bg, --nxt-toast-ink) */
+    --nxt-toast-bottom: calc(var(--nxt-bottom-nav-h) + 16px + env(safe-area-inset-bottom));
+    --nxt-toast-w: min(calc(100% - 32px), 480px);
+    --nxt-toast-radius: var(--nxt-radius-md);
+    --nxt-toast-shadow: var(--nxt-shadow-lg);
+}
+
+/* Read aloud, not shown. */
+.nxt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ----- NxtBottomNav ----- */
+.nxt-nav {
+    position: var(--nxt-nav-position); z-index: 1000; inset-inline: var(--nxt-nav-side); bottom: var(--nxt-nav-gap);
+    display: flex; align-items: stretch; gap: var(--nxt-nav-between);
+    box-sizing: border-box; height: var(--nxt-nav-h); max-width: var(--nxt-nav-max); margin-inline: auto; padding: var(--nxt-nav-pad);
+    border: 1px solid var(--nxt-nav-edge); border-radius: var(--nxt-nav-radius);
+    background: var(--nxt-nav-solid); box-shadow: var(--nxt-nav-shadow);
+    transition: transform .2s ease;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .nxt-nav { background: var(--nxt-nav-glass); -webkit-backdrop-filter: var(--nxt-nav-filter); backdrop-filter: var(--nxt-nav-filter); }
+}
+@media (prefers-reduced-transparency: reduce) {
+    .nxt-nav { background: var(--nxt-nav-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* What scrolls under the bar fades out towards the edge. */
+.nxt-nav-fade { position: var(--nxt-nav-position); z-index: 900; inset: auto 0 0; height: calc(var(--nxt-nav-fade-h) + env(safe-area-inset-bottom, 0px)); background: var(--nxt-nav-fade); pointer-events: none; }
+.nxt-nav-mark { position: absolute; top: var(--nxt-nav-pad); bottom: var(--nxt-nav-pad); width: calc((100% - 2 * var(--nxt-nav-pad)) / var(--n)); inset-inline-start: calc(var(--nxt-nav-pad) + var(--i) * (100% - 2 * var(--nxt-nav-pad)) / var(--n)); border-radius: var(--nxt-nav-tab-radius); background: var(--nxt-nav-mark); transition: inset-inline-start .32s cubic-bezier(.3, 1.25, .5, 1); }
+.nxt-nav-tab { position: relative; flex: 1 1 0; min-width: 0; box-sizing: border-box; display: grid; justify-items: center; align-content: center; gap: var(--nxt-nav-tab-gap); padding: var(--nxt-nav-tab-pad); border-radius: var(--nxt-nav-tab-radius); color: var(--nxt-nav-ink); font-size: var(--nxt-nav-size); font-weight: var(--nxt-nav-weight); line-height: var(--nxt-nav-line); text-decoration: none; }
+.nxt-nav-tab:hover { color: var(--nxt-nav-ink-hover); }
+.nxt-nav-tab.is-active { color: var(--nxt-nav-ink-on); font-weight: var(--nxt-nav-weight-on); }
+/* A long name is cut at the sides, with room for Arabic letters: their tails reach out of the line, below it and beside it. */
+.nxt-nav-label { box-sizing: border-box; max-width: calc(100% + 6px); margin-inline: -3px; padding-inline: 3px; overflow: hidden; overflow: clip visible; text-overflow: ellipsis; white-space: nowrap; }
+.nxt-nav-icon { position: relative; display: grid; place-items: center; transition: transform .12s ease; }
+.nxt-nav-icon svg, .nxt-nav-action svg { flex: none; width: var(--nxt-nav-icon); height: var(--nxt-nav-icon); fill: none; stroke: currentColor; stroke-width: var(--nxt-nav-stroke); stroke-linecap: round; stroke-linejoin: round; }
+.nxt-nav-tab.is-active .nxt-nav-icon svg { stroke-width: var(--nxt-nav-stroke-on); }
+.nxt-nav-tab:active .nxt-nav-icon { transform: scale(var(--nxt-nav-press)); }
+.marks-icon .nxt-nav-icon { width: var(--nxt-nav-mark-w); height: var(--nxt-nav-mark-h); border-radius: var(--nxt-radius-pill); }
+.marks-icon .is-active .nxt-nav-icon { background: var(--nxt-nav-mark); color: var(--nxt-nav-mark-ink); }
+.nxt-nav-dot { position: absolute; top: 0; inset-inline-end: calc(50% - 18px); box-sizing: border-box; width: 12px; height: 12px; border: 2px solid var(--nxt-nav-solid); border-radius: 50%; background: var(--nxt-nav-dot); }
+.nxt-nav-action { flex: none; display: grid; place-items: center; width: 58px; height: 56px; margin-inline: 4px; padding: 0; border: 0; border-radius: 18px; background: var(--nxt-nav-action); color: var(--nxt-nav-action-ink); box-shadow: var(--nxt-nav-action-shadow); font: inherit; font-weight: 600; cursor: pointer; }
+.nxt-nav-action:active { transform: var(--nxt-nav-action-press); box-shadow: none; }
+.nxt-nav-action svg { width: 28px; height: 28px; stroke-width: 2.2; }
+.nxt-nav-action > span, .nxt-nav-header { display: none; }
+/* A number: how much is new. On an icon it sits at its corner. */
+.nxt-count { box-sizing: border-box; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--nxt-accent); color: #fff; font-size: 12px; font-weight: 700; line-height: 22px; text-align: center; }
+.nxt-nav-icon .nxt-count { position: absolute; top: -4px; inset-inline-start: calc(100% - 7px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; font-size: 10px; line-height: 16px; }
+
+@media (max-width: 959.98px) {
+    .nxt-nav.is-away, .nxt-nav-fade.is-away { display: none; }
+}
+@media (min-width: 960px) {
+    .nxt-nav-fade.has-side { display: none; }
+    .nxt-nav.has-side { position: fixed; inset-block: 0; inset-inline: 0 auto; flex-direction: column; gap: 6px; width: var(--nxt-nav-side-w); height: auto; max-width: none; margin: 0; padding: 22px 16px; border: 0; border-radius: 0; background: var(--nxt-nav-side-bg); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .has-side .nxt-nav-header { order: -2; display: block; margin-bottom: 18px; }
+    .has-side .nxt-nav-mark { display: none; }
+    .has-side .nxt-nav-tab { flex: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border-radius: 12px; color: var(--nxt-nav-side-ink); font-size: 1rem; }
+    .has-side .nxt-nav-tab:hover { color: var(--nxt-nav-side-ink-on); }
+    .has-side .nxt-nav-tab.is-active { background: var(--nxt-nav-side-mark); color: var(--nxt-nav-side-ink-on); }
+    .has-side .nxt-nav-action { order: -1; display: flex; align-items: center; justify-content: center; gap: 8px; width: auto; height: 52px; margin: 0 0 12px; border-radius: 14px; }
+    .has-side .nxt-nav-action svg { width: 22px; height: 22px; }
+    .has-side .nxt-nav-action > span { display: inline; }
+}
+
+/* ----- NxtAvatar, NxtProfileButton ----- */
+.nxt-avatar { flex: none; display: grid; place-items: center; box-sizing: border-box; width: var(--nxt-avatar-size, 40px); height: var(--nxt-avatar-size, 40px); border-radius: 50%; background: var(--nxt-avatar-bg); color: var(--nxt-avatar-ink); font-weight: 800; }
+.nxt-avatar.has-pic { overflow: hidden; }
+.nxt-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.nxt-avatar svg { width: var(--nxt-avatar-figure); height: var(--nxt-avatar-figure); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nxt-avatar.is-xs { --nxt-avatar-size: 22px; font-size: 11px; }
+.nxt-avatar.is-lg { --nxt-avatar-size: 48px; font-size: 19px; }
+.nxt-avatar.is-xl { --nxt-avatar-size: 96px; font-size: 38px; }
+.nxt-profile { position: relative; flex: none; box-sizing: border-box; width: var(--nxt-profile-size); height: var(--nxt-profile-size); min-height: 0; padding: var(--nxt-profile-pad); border: 0; border-radius: 50%; background: var(--nxt-profile-bg); color: inherit; box-shadow: var(--nxt-profile-shadow); font: inherit; cursor: pointer; transition: transform .12s ease, box-shadow .12s ease; }
+.nxt-profile[aria-expanded="true"] { transform: scale(var(--nxt-profile-open)); box-shadow: var(--nxt-profile-shadow-on); }
+.nxt-profile:active { transform: scale(var(--nxt-profile-press)); box-shadow: var(--nxt-profile-shadow-on); }
+.nxt-profile .nxt-avatar { width: 100%; height: 100%; font-size: 18px; }
+.nxt-profile .nxt-avatar:not(.has-pic) { background: none; }
+.nxt-profile-dot { position: absolute; top: 0; inset-inline-end: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--nxt-accent); box-shadow: 0 0 0 2px var(--nxt-profile-bg); }
+
+/* ----- NxtPopover, NxtMenuItem ----- */
+.nxt-popover-veil { position: fixed; inset: 0; z-index: 1200; touch-action: none; }
+.nxt-popover { position: fixed; z-index: 1210; top: 76px; inset-inline-end: 14px; box-sizing: border-box; width: min(320px, calc(100vw - 28px)); padding: 14px 18px 12px; border-radius: 20px; background: var(--nxt-popover-bg); color: var(--nxt-text); box-shadow: var(--nxt-popover-shadow); animation: nxt-pop-in .16s ease-out; }
+.nxt-popover:focus { outline: none; }
+.nxt-popover.is-menu { width: 236px; padding: 8px; }
+.nxt-popover.is-menu hr { margin: 4px 12px; border: 0; border-top: 1px solid var(--nxt-border); }
+@keyframes nxt-pop-in { from { opacity: 0; transform: scale(.94); } }
+.nxt-menu-item { display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-height: var(--nxt-menu-h); padding: var(--nxt-menu-pad); border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; font-size: var(--nxt-menu-size); font-weight: var(--nxt-menu-weight); text-align: start; text-decoration: none; cursor: pointer; }
+.nxt-menu-item > span { flex: 1; min-width: 0; }
+.nxt-menu-item small { display: block; color: var(--nxt-menu-ink-2); font-size: 14px; font-weight: var(--nxt-menu-weight-2); overflow-wrap: anywhere; }
+.nxt-menu-item > svg { flex: none; width: var(--nxt-menu-icon); height: var(--nxt-menu-icon); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--nxt-menu-ink-2); }
+.nxt-menu-item > span ~ svg { width: 16px; height: 16px; }
+.nxt-menu-item:active { background: var(--nxt-menu-press); }
+
+/* ----- NxtDialog ----- */
+.nxt-dialog { box-sizing: border-box; width: 100%; max-width: var(--nxt-dialog-max); max-height: var(--nxt-dialog-h); margin: auto auto 0; padding: 0; border: 0; border-radius: var(--nxt-dialog-radius) var(--nxt-dialog-radius) 0 0; background: var(--nxt-dialog-bg); color: var(--nxt-text); }
+/* The colours in here are for browsers whose ::backdrop does not know the page's variables yet. */
+.nxt-dialog::backdrop { background: var(--nxt-dialog-backdrop, rgb(0 0 0 / .45)); }
+.nxt-dialog.is-panel { position: fixed; top: var(--nxt-panel-top); bottom: auto; inset-inline: var(--nxt-panel-side) auto; width: min(var(--nxt-panel-w), 100% - 32px); max-height: calc(100% - 80px); margin: 0; padding: var(--nxt-panel-pad); border: 1px solid var(--nxt-panel-edge); border-radius: var(--nxt-panel-radius); background: var(--nxt-panel-bg); box-shadow: var(--nxt-panel-shadow); }
+.nxt-dialog.is-panel.is-end { inset-inline: auto var(--nxt-panel-side); }
+.nxt-dialog.is-panel::backdrop { background: var(--nxt-panel-backdrop, rgb(0 0 0 / .25)); }
+.nxt-dialog.is-panel[open] { animation: nxt-panel-in .15s ease-out; }
+@keyframes nxt-panel-in { from { opacity: 0; scale: .96; } }
+
+/* ----- NxtOfferCard ----- */
+.nxt-offer { display: grid; gap: var(--nxt-offer-gap); align-items: center; box-sizing: border-box; padding: var(--nxt-offer-pad); border-radius: var(--nxt-offer-radius); background: var(--nxt-offer-bg); color: var(--nxt-text); }
+.nxt-offer.has-icon { grid-template-columns: 44px minmax(0, 1fr); }
+.nxt-offer > img { display: block; border-radius: 11px; }
+.nxt-offer-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 11px; background: var(--nxt-ink); color: var(--nxt-on-ink); }
+.nxt-offer-icon svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.nxt-offer-copy { min-width: 0; }
+.nxt-offer h2 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.35; }
+.nxt-offer p { margin: 2px 0 0; color: var(--nxt-offer-ink-2); font-size: 14.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.nxt-offer-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--nxt-offer-actions); }
+
+/* ----- NxtSteps, NxtInstallGuide, NxtInstallFilm ----- */
+.nxt-steps, .nxt-install-steps, .nxt-film ol { margin: 0; padding: 0; list-style: none; }
+.nxt-steps { display: grid; gap: 16px; counter-reset: step; }
+.nxt-steps li { display: grid; grid-template-columns: var(--nxt-step-size) minmax(0, 1fr); gap: 10px 12px; align-items: start; line-height: 1.45; counter-increment: step; }
+.nxt-steps li > span { align-self: center; overflow-wrap: anywhere; }
+.nxt-steps li > :not(span) { grid-column: 2; justify-self: start; }
+.nxt-steps li::before, .nxt-film li button::before { content: counter(step); display: grid; place-items: center; box-sizing: border-box; width: var(--nxt-step-size); height: var(--nxt-step-size); border: 1.5px solid currentColor; border-radius: 50%; font-size: var(--nxt-step-font); font-weight: var(--nxt-step-weight); transition: background .2s; }
+.nxt-steps li[data-done]::before { content: "\2713"; border-color: var(--nxt-step-done); background: var(--nxt-step-done); color: var(--nxt-step-done-ink); }
+
+.nxt-install { display: grid; gap: 16px; }
+.nxt-install > p { margin: 0; }
+.nxt-install-steps { display: grid; gap: 10px; }
+.nxt-install-steps li { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 14px; align-items: center; font-size: 16px; line-height: 1.4; }
+.nxt-install-steps svg { box-sizing: border-box; width: 46px; height: 46px; padding: 11px; border-radius: 14px; background: var(--nxt-inset); fill: none; stroke: var(--nxt-install-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nxt-install-tips { position: relative; display: grid; gap: 6px; padding-top: 14px; border-top: 1px solid var(--nxt-border); }
+.nxt-install-tips p { margin: 0; }
+/* Safari's button is right below the sheet, outside the page, so the arrow stops at its edge. On its side Safari has other bars. */
+.nxt-install-arrow { display: none; width: 60px; height: 60px; fill: none; stroke: var(--nxt-install-arrow); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; animation: nxt-install-nudge .9s ease-in-out infinite alternate; }
+@keyframes nxt-install-nudge { to { transform: translateY(7px); } }
+@media (orientation: portrait) and (max-width: 560px) {
+    .nxt-install-arrow { display: block; }
+    .nxt-install-tips[data-points="corner"] { min-height: 78px; padding-right: 72px; }
+    .nxt-install-tips[data-points="corner"] .nxt-install-arrow { position: absolute; right: 0; bottom: -10px; }
+    .nxt-install-tips[data-points="middle"] .nxt-install-arrow { margin: 4px auto -10px; }
+}
+/* The recording of the taps in Safari, and its steps, numbered like the rings in it. */
+.nxt-film { display: grid; gap: 12px; }
+.nxt-film-screen { position: relative; overflow: hidden; border-radius: var(--nxt-film-radius); background: #0b0b0c; }
+.nxt-film video { display: block; width: 100%; height: auto; aspect-ratio: var(--nxt-film-shape); }
+.nxt-film-toggle { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
+.nxt-film-toggle:focus-visible { outline-offset: -3px; }
+.nxt-film-toggle svg { box-sizing: border-box; width: 64px; height: 64px; padding: 14px; border-radius: 50%; background: rgb(0 0 0 / .6); fill: #fff; transition: opacity .2s; }
+.nxt-film[data-playing] .nxt-film-toggle svg { opacity: 0; }
+.nxt-film ol { counter-reset: step; }
+.nxt-film li { counter-increment: step; }
+.nxt-film li button { display: grid; grid-template-columns: var(--nxt-step-size) minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; min-height: 44px; padding: 5px 0; border: 0; border-radius: 10px; background: none; color: var(--nxt-text); font: inherit; font-size: 16px; line-height: 1.35; text-align: start; cursor: pointer; }
+.nxt-film li button[aria-current="step"]::before { border-color: var(--nxt-step-on); background: var(--nxt-step-on); color: var(--nxt-step-on-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+    .nxt-nav, .nxt-nav-mark, .nxt-nav-icon, .nxt-profile { transition: none; }
+    .nxt-popover, .nxt-dialog.is-panel[open], .nxt-install-arrow { animation: none; }
 }

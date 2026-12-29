@@ -1,0 +1,26 @@
+@namespace Nxt.UI.Components
+
+@* A short message above the bottom bar, with at most one thing to do about it (Undo). This is only how it looks: NxtToastHost shows
+   the messages of ToastService with it, and an app with a message of its own can use it directly. *@
+<div class="nxt-toast @(IsError ? "is-error" : "") @(HasAction ? "has-action" : "") @CssClass" role="@(Live ? "status" : null)" aria-live="@(Live ? "polite" : null)" @onclick="OnDismiss" @attributes="AdditionalAttributes">
+    <span>@Text</span>
+    @if (ActionLabel is not null) { <button type="button" class="nxt-toast-action" @onclick="OnAction" @onclick:stopPropagation="true">@ActionLabel</button> }
+    @ChildContent
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+    [Parameter] public bool IsError { get; set; }
+    [Parameter] public string? ActionLabel { get; set; }
+    [Parameter] public EventCallback OnAction { get; set; }
+    /// <summary>A tap on the message.</summary>
+    [Parameter] public EventCallback OnDismiss { get; set; }
+    /// <summary>Is read aloud. Turn off inside a live region of the app's own.</summary>
+    [Parameter] public bool Live { get; set; } = true;
+    /// <summary>Something other than a button at the end, e.g. a link.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string CssClass { get; set; } = "";
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private bool HasAction => ActionLabel is not null || ChildContent is not null;
+}

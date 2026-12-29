@@ -1,0 +1,47 @@
+@namespace Nxt.UI.Components
+@inject IJSRuntime JS
+@inject INxtLocale Locale
+
+@* A small panel that opens under the button it belongs to (nxt-overlay.js places it, above the button when there is no room
+   below). Tapping anywhere else closes it, and focus goes back to the button. *@
+@if (IsOpen)
+{
+    <div class="nxt-popover-veil" @onclick="OnDismiss"></div>
+    <div class="nxt-popover @CssClass" role="dialog" aria-label="@Label" tabindex="-1" dir="@Locale.Direction" @ref="panel" @onkeydown="KeyDown">
+        @ChildContent
+    </div>
+}
+
+@code {
+    [Parameter] public bool IsOpen { get; set; }
+    /// <summary>The id of the button the panel opens from.</summary>
+    [Parameter, EditorRequired] public string AnchorId { get; set; } = "";
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    /// <summary>"is-menu" for a list of <see cref="NxtMenuItem"/>.</summary>
+    [Parameter] public string CssClass { get; set; } = "";
+    /// <summary>Escape closes it. Turn off in an app that handles Escape for everything itself.</summary>
+    [Parameter] public bool CloseOnEscape { get; set; } = true;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public EventCallback OnDismiss { get; set; }
+
+    private ElementReference panel;
+    private string? placedFor;
+
+    private EventCallback<KeyboardEventArgs> KeyDown => CloseOnEscape
+        ? EventCallback.Factory.Create<KeyboardEventArgs>(this, e => e.Key == "Escape" ? OnDismiss.InvokeAsync() : Task.CompletedTask)
+        : default;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var wanted = IsOpen ? AnchorId : null;
+        if (wanted == placedFor) return;
+        var was = placedFor;
+        placedFor = wanted;
+        try
+        {
+            if (wanted is not null) await JS.InvokeVoidAsync("nxtOverlay.openPopover", panel, wanted);
+            else await JS.InvokeVoidAsync("nxtOverlay.closedPopover", was);
+        }
+        catch { /* the panel still shows, at the top of the page */ }
+    }
+}

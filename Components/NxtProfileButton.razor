@@ -1,0 +1,22 @@
+@namespace Nxt.UI.Components
+
+@* The person's own picture at the top of the app. It opens their menu (an NxtPopover or NxtDialog). *@
+<button type="button" class="nxt-profile @CssClass" aria-haspopup="dialog" aria-expanded="@(Open ? "true" : "false")" aria-label="@Label" @onclick="OnClick" @attributes="AdditionalAttributes">
+    @if (ChildContent is not null) { @ChildContent } else { <NxtAvatar Src="@Src" Name="@Name" /> }
+    @if (HasNews) { <span class="nxt-profile-dot" aria-hidden="true"></span> }
+</button>
+
+@code {
+    /// <summary>What the button opens, and what is new there.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public bool Open { get; set; }
+    /// <summary>Shows a dot: something in the menu is new.</summary>
+    [Parameter] public bool HasNews { get; set; }
+    [Parameter] public string? Src { get; set; }
+    [Parameter] public string? Name { get; set; }
+    /// <summary>An avatar of the app's own (e.g. one that loads its photo), instead of Src and Name.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public EventCallback OnClick { get; set; }
+    [Parameter] public string CssClass { get; set; } = "";
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}

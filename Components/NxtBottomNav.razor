@@ -1,0 +1,78 @@
+@namespace Nxt.UI.Components
+@implements IDisposable
+@inject NavigationManager Nav
+
+@* The app's main places: a floating bar at the bottom, the same in every app. An app gives it its tabs and its look
+   (the --nxt-nav-* variables in nxt.css). It can have a button in the middle for the one thing people do most, and it can turn
+   into a column at the side on wide screens. *@
+@if (!Hidden || SideOnWide)
+{
+    var active = ActiveIndex;
+    if (Fade) { <div class="nxt-nav-fade @(Hidden ? "is-away" : "") @(SideOnWide ? "has-side" : "")" aria-hidden="true"></div> }
+    <nav class="nxt-nav @(Hidden ? "is-away" : "") @(SideOnWide ? "has-side" : "") @(Mark == NxtNavMark.Icon ? "marks-icon" : "") @CssClass" aria-label="@Label" @attributes="AdditionalAttributes">
+        @if (Header is not null) { <div class="nxt-nav-header">@Header</div> }
+        @if (Mark == NxtNavMark.Slide && active >= 0) { <i class="nxt-nav-mark" style="--n:@Tabs.Count;--i:@active" aria-hidden="true"></i> }
+        @for (var i = 0; i < Tabs.Count; i++)
+        {
+            var tab = Tabs[i];
+            var on = i == active;
+            if (ActionLabel is not null && i == Tabs.Count / 2)
+            {
+                <button @key="ActionKey" type="button" class="nxt-nav-action" aria-label="@ActionLabel" aria-haspopup="dialog" @onclick="OnAction">
+                    @if (ActionIcon is not null) { @ActionIcon } else { <NxtIcon Name="plus" /> }
+                    <span>@ActionLabel</span>
+                </button>
+            }
+            <a @key="tab.Href" class="nxt-nav-tab @(on ? "is-active" : "")" href="@(tab.Href.Length == 0 ? "." : tab.Href)" aria-current="@(on ? "page" : null)">
+                <span class="nxt-nav-icon">
+                    @tab.Icon
+                    @if (tab.Badge is not null) { <span class="nxt-count" aria-label="@tab.BadgeLabel" role="@(tab.BadgeLabel is null ? null : "img")">@tab.Badge</span> }
+                    @if (tab.Dot) { <i class="nxt-nav-dot"></i> }
+                </span>
+                <span class="nxt-nav-label">@tab.Label</span>
+                @if (tab.Note is not null) { <span class="nxt-sr">@tab.Note</span> }
+            </a>
+        }
+    </nav>
+}
+
+@code {
+    private static readonly object ActionKey = new();
+
+    [Parameter, EditorRequired] public IReadOnlyList<NxtNavTab> Tabs { get; set; } = [];
+    /// <summary>What the bar is, for screen readers.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    /// <summary>The Href of the lit tab, for an app that decides this itself. Null follows the address (see <see cref="NxtNavTab.Children"/>).</summary>
+    [Parameter] public string? Active { get; set; }
+    /// <summary>Leaves the bar out. A side column stays on wide screens.</summary>
+    [Parameter] public bool Hidden { get; set; }
+    [Parameter] public NxtNavMark Mark { get; set; }
+    /// <summary>The page fades out behind the bar instead of being cut off below it.</summary>
+    [Parameter] public bool Fade { get; set; }
+    /// <summary>From 960px the bar is a column at the side.</summary>
+    [Parameter] public bool SideOnWide { get; set; }
+    /// <summary>Above the tabs of the side column, e.g. the app's logo.</summary>
+    [Parameter] public RenderFragment? Header { get; set; }
+    /// <summary>Set it to have a button between the tabs.</summary>
+    [Parameter] public string? ActionLabel { get; set; }
+    /// <summary>A plus unless set.</summary>
+    [Parameter] public RenderFragment? ActionIcon { get; set; }
+    [Parameter] public EventCallback OnAction { get; set; }
+    [Parameter] public string CssClass { get; set; } = "";
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private int ActiveIndex
+    {
+        get
+        {
+            var path = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Trim('/');
+            for (var i = 0; i < Tabs.Count; i++)
+                if (Active is null ? Tabs[i].Holds(path) : Tabs[i].Href == Active) return i;
+            return -1;
+        }
+    }
+
+    protected override void OnInitialized() => Nav.LocationChanged += OnLocationChanged;
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => InvokeAsync(StateHasChanged);
+    public void Dispose() => Nav.LocationChanged -= OnLocationChanged;
+}

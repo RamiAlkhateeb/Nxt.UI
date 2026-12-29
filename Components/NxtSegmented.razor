@@ -1,21 +1,28 @@
 @namespace Nxt.UI.Components
 @typeparam TValue
 
-@* Pill segmented control (theme picker, one-day / multi-day toggle, language). *@
+@* One of a few choices, side by side (theme picker, one-day / multi-day toggle, language). They are real radio buttons, so the
+   arrow keys move between them. *@
 <div class="nxt-segmented @CssClass" role="radiogroup" aria-label="@Label">
     @foreach (var option in Options)
     {
         var selected = EqualityComparer<TValue>.Default.Equals(option.Value, Value);
-        <button type="button" role="radio" aria-checked="@selected" class="@(selected ? "active" : "")" @onclick="() => Select(option.Value)">@option.Text</button>
+        <label class="@(selected ? "active" : "")">
+            <input type="radio" name="@group" checked="@selected" @onchange="() => ValueChanged.InvokeAsync(option.Value)" />
+            @OptionIcon?.Invoke(option.Value)
+            <span>@option.Text</span>
+        </label>
     }
 </div>
 
 @code {
+    private readonly string group = $"nxt-{Guid.NewGuid():N}";
+
     [Parameter, EditorRequired] public IReadOnlyList<(TValue Value, string Text)> Options { get; set; } = [];
     [Parameter] public TValue? Value { get; set; }
     [Parameter] public EventCallback<TValue> ValueChanged { get; set; }
     [Parameter] public string? Label { get; set; }
+    /// <summary>In front of an option's text.</summary>
+    [Parameter] public RenderFragment<TValue>? OptionIcon { get; set; }
     [Parameter] public string CssClass { get; set; } = "";
-
-    private Task Select(TValue value) => ValueChanged.InvokeAsync(value);
 }

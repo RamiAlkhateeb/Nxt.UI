@@ -3,11 +3,20 @@
 @* A small card with a caption and a big number (Started / Ends / Worked). Use several in a .nxt-stat-grid. *@
 <div class="nxt-stat-tile @CssClass">
     <span class="nxt-stat-label">@Label</span>
-    <strong class="nxt-stat-value" dir="ltr">@Value</strong>
+    <strong class="nxt-stat-value" dir="@(IsText ? null : "ltr")" style="@(Color is null ? null : $"color:{Color}")">@Value@if (!string.IsNullOrEmpty(Unit)) { <small>&nbsp;@Unit</small> }</strong>
+    @ChildContent
 </div>
 
 @code {
     [Parameter, EditorRequired] public string Label { get; set; } = "";
     [Parameter, EditorRequired] public string Value { get; set; } = "";
+    /// <summary>Smaller, after the number.</summary>
+    [Parameter] public string? Unit { get; set; }
+    /// <summary>Any CSS colour, for the number.</summary>
+    [Parameter] public string? Color { get; set; }
+    /// <summary>The value is words or has a unit, so it reads in the direction of the page. A time or a plain number always reads left to right.</summary>
+    [Parameter] public bool IsText { get; set; }
+    /// <summary>Below the number, e.g. the target or a bar.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public string CssClass { get; set; } = "";
 }

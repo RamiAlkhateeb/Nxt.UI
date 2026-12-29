@@ -1,0 +1,13 @@
+@namespace Nxt.UI.Components
+
+@* One thing to do in NxtSteps. When it is done its number is a tick. *@
+<li data-done="@Done"><span>@Text@Copy</span>@ChildContent</li>
+
+@code {
+    [Parameter] public string? Text { get; set; }
+    /// <summary>The text, when it is more than plain words.</summary>
+    [Parameter] public RenderFragment? Copy { get; set; }
+    [Parameter] public bool Done { get; set; }
+    /// <summary>Below the text, e.g. the button that does it.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

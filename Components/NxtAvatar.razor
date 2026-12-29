@@ -1,0 +1,24 @@
+@namespace Nxt.UI.Components
+
+@* The round picture beside a person's name: their photo, the first letter of their name, or a figure when there is neither.
+   Decorative, since the name (or the button's label) always says who it is. Sizes: is-xs, is-lg, is-xl, or --nxt-avatar-size. *@
+<span class="nxt-avatar @CssClass @(HasPicture ? "has-pic" : "")" aria-hidden="true">
+    @if (HasPicture) { <img src="@Src" alt="" /> }
+    else if (ChildContent is not null) { @ChildContent }
+    else if (string.IsNullOrWhiteSpace(Name)) { <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" /></svg> }
+    else { @Initial(Name) }
+</span>
+
+@code {
+    /// <summary>The address of the picture, if there is one.</summary>
+    [Parameter] public string? Src { get; set; }
+    [Parameter] public string? Name { get; set; }
+    /// <summary>Shown without a picture, instead of the letter or the figure.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string CssClass { get; set; } = "";
+
+    private bool HasPicture => !string.IsNullOrEmpty(Src);
+
+    /// <summary>The letter shown for a name; "?" without one.</summary>
+    public static string Initial(string? name) => string.IsNullOrWhiteSpace(name) ? "?" : name.Trim()[0].ToString().ToUpperInvariant();
+}

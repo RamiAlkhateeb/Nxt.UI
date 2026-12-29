@@ -4,7 +4,7 @@
 
 @* The app's main places: a floating bar at the bottom, the same in every app. An app gives it its tabs and its look
    (the --nxt-nav-* variables in nxt.css). It can have a button in the middle for the one thing people do most, and it can turn
-   into a column at the side on wide screens. *@
+   into a column at the side on wide screens. A tab with OnClick is a button, for a bar that controls something on the page. *@
 @if (!Hidden || SideOnWide)
 {
     var active = ActiveIndex;
@@ -18,26 +18,37 @@
             var on = i == active;
             if (ActionLabel is not null && i == Tabs.Count / 2)
             {
-                <button @key="ActionKey" type="button" class="nxt-nav-action" aria-label="@ActionLabel" aria-haspopup="dialog" @onclick="OnAction">
+                <button @key="ActionKey" type="button" class="nxt-nav-action" aria-label="@ActionLabel" aria-haspopup="@(ActionOpensDialog ? "dialog" : null)" @onclick="OnAction">
                     @if (ActionIcon is not null) { @ActionIcon } else { <NxtIcon Name="plus" /> }
                     <span>@ActionLabel</span>
                 </button>
             }
-            <a @key="tab.Href" class="nxt-nav-tab @(on ? "is-active" : "")" href="@(tab.Href.Length == 0 ? "." : tab.Href)" aria-current="@(on ? "page" : null)">
-                <span class="nxt-nav-icon">
-                    @tab.Icon
-                    @if (tab.Badge is not null) { <span class="nxt-count" aria-label="@tab.BadgeLabel" role="@(tab.BadgeLabel is null ? null : "img")">@tab.Badge</span> }
-                    @if (tab.Dot) { <i class="nxt-nav-dot"></i> }
-                </span>
-                <span class="nxt-nav-label">@tab.Label</span>
-                @if (tab.Note is not null) { <span class="nxt-sr">@tab.Note</span> }
-            </a>
+            var look = $"nxt-nav-tab {(on || tab.On ? "is-active" : "")} {(tab.IconOnly ? "is-icon-only" : "")}";
+            if (tab.OnClick.HasDelegate)
+            {
+                <button @key="tab.Href" type="button" class="@look" aria-haspopup="@(tab.OpensDialog ? "dialog" : null)" @onclick="tab.OnClick">@Inside(tab)</button>
+            }
+            else
+            {
+                <a @key="tab.Href" class="@look" href="@(tab.Href.Length == 0 ? "." : tab.Href)" aria-current="@(on ? "page" : null)">@Inside(tab)</a>
+            }
         }
     </nav>
 }
 
 @code {
     private static readonly object ActionKey = new();
+
+    private static RenderFragment Inside(NxtNavTab tab) =>
+        @<text>
+            <span class="nxt-nav-icon">
+                @tab.Icon
+                @if (tab.Badge is not null) { <span class="nxt-count" aria-label="@tab.BadgeLabel" role="@(tab.BadgeLabel is null ? null : "img")">@tab.Badge</span> }
+                @if (tab.Dot) { <i class="nxt-nav-dot"></i> }
+            </span>
+            <span class="@(tab.IconOnly ? "nxt-sr" : "nxt-nav-label")">@tab.Label</span>
+            @if (tab.Note is not null) { <span class="nxt-sr">@tab.Note</span> }
+        </text>;
 
     [Parameter, EditorRequired] public IReadOnlyList<NxtNavTab> Tabs { get; set; } = [];
     /// <summary>What the bar is, for screen readers.</summary>
@@ -58,6 +69,8 @@
     /// <summary>A plus unless set.</summary>
     [Parameter] public RenderFragment? ActionIcon { get; set; }
     [Parameter] public EventCallback OnAction { get; set; }
+    /// <summary>Whether the button opens a sheet or dialog, which screen readers say. False for one that acts at once.</summary>
+    [Parameter] public bool ActionOpensDialog { get; set; } = true;
     [Parameter] public string CssClass { get; set; } = "";
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
@@ -67,7 +80,7 @@
         {
             var path = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Trim('/');
             for (var i = 0; i < Tabs.Count; i++)
-                if (Active is null ? Tabs[i].Holds(path) : Tabs[i].Href == Active) return i;
+                if (!Tabs[i].OnClick.HasDelegate && (Active is null ? Tabs[i].Holds(path) : Tabs[i].Href == Active)) return i;
             return -1;
         }
     }

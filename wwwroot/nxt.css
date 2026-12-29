@@ -567,6 +567,7 @@ body {
     --nxt-nav-tab-gap: 1px;
     --nxt-nav-tab-radius: 21px;
     --nxt-nav-icon: 22px;
+    --nxt-nav-icon-only: 27px;             /* a tab without a word under its icon */
     --nxt-nav-stroke: 2;
     --nxt-nav-stroke-on: var(--nxt-nav-stroke);
     --nxt-nav-press: .88;                  /* the icon under the finger; 1 keeps it still */
@@ -730,12 +731,15 @@ body {
 .nxt-nav-fade { position: var(--nxt-nav-position); z-index: 900; inset: auto 0 0; height: calc(var(--nxt-nav-fade-h) + env(safe-area-inset-bottom, 0px)); background: var(--nxt-nav-fade); pointer-events: none; }
 .nxt-nav-mark { position: absolute; top: var(--nxt-nav-pad); bottom: var(--nxt-nav-pad); width: calc((100% - 2 * var(--nxt-nav-pad)) / var(--n)); inset-inline-start: calc(var(--nxt-nav-pad) + var(--i) * (100% - 2 * var(--nxt-nav-pad)) / var(--n)); border-radius: var(--nxt-nav-tab-radius); background: var(--nxt-nav-mark); transition: inset-inline-start .32s cubic-bezier(.3, 1.25, .5, 1); }
 .nxt-nav-tab { position: relative; flex: 1 1 0; min-width: 0; box-sizing: border-box; display: grid; justify-items: center; align-content: center; gap: var(--nxt-nav-tab-gap); padding: var(--nxt-nav-tab-pad); border-radius: var(--nxt-nav-tab-radius); color: var(--nxt-nav-ink); font-size: var(--nxt-nav-size); font-weight: var(--nxt-nav-weight); line-height: var(--nxt-nav-line); text-decoration: none; }
+button.nxt-nav-tab { border: 0; background: none; font-family: inherit; cursor: pointer; }
 .nxt-nav-tab:hover { color: var(--nxt-nav-ink-hover); }
 .nxt-nav-tab.is-active { color: var(--nxt-nav-ink-on); font-weight: var(--nxt-nav-weight-on); }
 /* A long name is cut at the sides, with room for Arabic letters: their tails reach out of the line, below it and beside it. */
 .nxt-nav-label { box-sizing: border-box; max-width: calc(100% + 6px); margin-inline: -3px; padding-inline: 3px; overflow: hidden; overflow: clip visible; text-overflow: ellipsis; white-space: nowrap; }
 .nxt-nav-icon { position: relative; display: grid; place-items: center; transition: transform .12s ease; }
 .nxt-nav-icon svg, .nxt-nav-action svg { flex: none; width: var(--nxt-nav-icon); height: var(--nxt-nav-icon); fill: none; stroke: currentColor; stroke-width: var(--nxt-nav-stroke); stroke-linecap: round; stroke-linejoin: round; }
+.nxt-nav svg.is-filled { fill: currentColor; }
+.is-icon-only .nxt-nav-icon svg { width: var(--nxt-nav-icon-only); height: var(--nxt-nav-icon-only); }
 .nxt-nav-tab.is-active .nxt-nav-icon svg { stroke-width: var(--nxt-nav-stroke-on); }
 .nxt-nav-tab:active .nxt-nav-icon { transform: scale(var(--nxt-nav-press)); }
 .marks-icon .nxt-nav-icon { width: var(--nxt-nav-mark-w); height: var(--nxt-nav-mark-h); border-radius: var(--nxt-radius-pill); }

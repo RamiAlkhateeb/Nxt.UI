@@ -1,0 +1,41 @@
+@namespace Nxt.UI.Components
+
+@* One line of a menu or of a list of places: an icon, a text, and what is new there. With Href it is a link, to a page of the
+   app or to another site. *@
+@if (Href is null)
+{
+    <button type="button" class="nxt-menu-item @CssClass" @onclick="OnClick">@Inside</button>
+}
+else if (IsElsewhere)
+{
+    <a class="nxt-menu-item @CssClass" href="@Href" target="_blank" rel="noopener">@Inside</a>
+}
+else
+{
+    <a class="nxt-menu-item @CssClass" href="@Href" @onclick="OnClick">@Inside</a>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+    /// <summary>A smaller line under the text.</summary>
+    [Parameter] public string? Description { get; set; }
+    /// <summary>An svg.</summary>
+    [Parameter] public RenderFragment? Icon { get; set; }
+    /// <summary>How much is new there, already written the way the language writes numbers.</summary>
+    [Parameter] public string? Badge { get; set; }
+    /// <summary>At the end of the line, e.g. an arrow.</summary>
+    [Parameter] public RenderFragment? End { get; set; }
+    [Parameter] public string? Href { get; set; }
+    [Parameter] public EventCallback OnClick { get; set; }
+    [Parameter] public string CssClass { get; set; } = "";
+
+    private bool IsElsewhere => Href!.StartsWith("https:", StringComparison.OrdinalIgnoreCase);
+
+    private RenderFragment Inside =>
+        @<text>
+            @Icon
+            <span>@Text@if (!string.IsNullOrEmpty(Description)) { <small>@Description</small> }</span>
+            @if (Badge is not null) { <b class="nxt-count is-inline">@Badge</b> }
+            @End
+        </text>;
+}

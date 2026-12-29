@@ -6,7 +6,7 @@
 <div class="nxt-carousel" dir="@Locale.Direction">
     @if (ShowProgress && Slides.Count > 1)
     {
-        <p class="nxt-carousel-progress">@L.T("step", current + 1, Slides.Count)</p>
+        <p class="nxt-carousel-progress">@if (Progress is not null) { @Progress(current + 1) } else { @L.T("step", current + 1, Slides.Count) }</p>
     }
 
     <div class="nxt-carousel-viewport">
@@ -14,27 +14,38 @@
             @foreach (var slide in Slides)
             {
                 <div class="nxt-carousel-slide">
-                    <div class="nxt-carousel-copy">
+                    <div class="nxt-carousel-copy" dir="@Locale.Direction">
                         @if (!string.IsNullOrWhiteSpace(slide.Badge)) { <span class="nxt-badge">@slide.Badge</span> }
-                        <h3>@slide.Title</h3>
+                        <h2>@slide.Title</h2>
+                        @if (!string.IsNullOrWhiteSpace(slide.Text)) { <p>@slide.Text</p> }
                     </div>
-                    <img class="nxt-carousel-img" src="@slide.Image" alt="@slide.Alt" loading="lazy" />
+                    <img class="nxt-carousel-img" src="@slide.Image" alt="@slide.Alt" />
                 </div>
             }
         </div>
     </div>
 
-    <div class="nxt-carousel-dots" aria-hidden="true">
-        @for (var i = 0; i < Slides.Count; i++)
-        {
-            <span class="@(i == current ? "active" : "")"></span>
-        }
-    </div>
+    @if (StepLabel is null)
+    {
+        <div class="nxt-carousel-dots" aria-hidden="true">
+            @for (var i = 0; i < Slides.Count; i++) { <span class="@(i == current ? "active" : "")"></span> }
+        </div>
+    }
+    else
+    {
+        <div class="nxt-carousel-dots">
+            @for (var i = 0; i < Slides.Count; i++)
+            {
+                var step = i;
+                <button type="button" class="@(step == current ? "active" : "")" aria-label="@StepLabel(step + 1)" aria-current="@(step == current ? "step" : null)" @onclick="() => Go(step)"></button>
+            }
+        </div>
+    }
 
     <div class="nxt-carousel-actions">
         @if (current > 0)
         {
-            <button type="button" class="nxt-button nxt-button-secondary" @onclick="() => Go(current - 1)">@L["back"]</button>
+            <button type="button" class="nxt-button nxt-button-secondary" @onclick="() => Go(current - 1)">@BackIcon@(BackText ?? L["back"])</button>
         }
         else
         {
@@ -42,21 +53,35 @@
         }
         @if (current < Slides.Count - 1)
         {
-            <button type="button" class="nxt-button nxt-button-primary" @onclick="() => Go(current + 1)">@L["next"]</button>
+            <button type="button" class="nxt-button nxt-button-primary" @onclick="() => Go(current + 1)">@L["next"]@NextIcon</button>
+        }
+        else if (FinishHref is not null)
+        {
+            <a class="nxt-button nxt-button-accent" href="@FinishHref">@(FinishText ?? L["start"])@FinishIcon</a>
         }
         else
         {
-            <button type="button" class="nxt-button nxt-button-accent" @onclick="OnFinish">@(FinishText ?? L["start"])</button>
+            <button type="button" class="nxt-button nxt-button-accent" @onclick="OnFinish">@(FinishText ?? L["start"])@FinishIcon</button>
         }
     </div>
 </div>
 
 @code {
-    public sealed record Slide(string Title, string Image, string Alt, string? Badge = null);
+    public sealed record Slide(string Title, string Image, string Alt, string? Badge = null, string? Text = null);
 
     [Parameter, EditorRequired] public IReadOnlyList<Slide> Slides { get; set; } = [];
     [Parameter] public bool ShowProgress { get; set; } = true;
+    /// <summary>Written above the pictures at step 1, 2, … instead of "Step 1 of 3".</summary>
+    [Parameter] public RenderFragment<int>? Progress { get; set; }
     [Parameter] public string? FinishText { get; set; }
+    [Parameter] public string? BackText { get; set; }
+    [Parameter] public RenderFragment? BackIcon { get; set; }
+    [Parameter] public RenderFragment? NextIcon { get; set; }
+    [Parameter] public RenderFragment? FinishIcon { get; set; }
+    /// <summary>Set it to make the dots buttons: what the one for step 1, 2, … is called.</summary>
+    [Parameter] public Func<int, string>? StepLabel { get; set; }
+    /// <summary>Makes the last button a link.</summary>
+    [Parameter] public string? FinishHref { get; set; }
     [Parameter] public EventCallback OnFinish { get; set; }
     /// <summary>Optional two-way binding of the visible slide (<c>@bind-Current</c>).</summary>
     [Parameter] public int Current { get; set; }

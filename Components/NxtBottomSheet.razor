@@ -1,13 +1,23 @@
 @namespace Nxt.UI.Components
 @inject INxtLocale Locale
+@inject IJSRuntime JS
+@implements IAsyncDisposable
 
 @if (IsOpen)
 {
     <div class="nxt-sheet-backdrop" @onclick="OnDismiss">
-        <section class="nxt-sheet @CssClass" role="dialog" aria-modal="true" aria-label="@Title" dir="@Locale.Direction" @onclick:stopPropagation="true">
-            <div class="nxt-sheet-handle"></div>
+        <section class="nxt-sheet @CssClass" role="dialog" aria-modal="true" aria-label="@(Label ?? Title)" dir="@Locale.Direction"
+                 tabindex="@(Focus is null ? null : "-1")" @ref="sheet" @onclick:stopPropagation="true" @onkeydown="KeyDown">
+            @if (Handle) { <div class="nxt-sheet-handle"></div> }
             @if (!string.IsNullOrWhiteSpace(Eyebrow)) { <p class="nxt-sheet-eyebrow">@Eyebrow</p> }
-            @if (!string.IsNullOrWhiteSpace(Title)) { <h2>@Title</h2> }
+            @if (CloseLabel is not null)
+            {
+                <div class="nxt-sheet-head">
+                    <h2>@Title</h2>
+                    <button type="button" class="nxt-sheet-close" title="@CloseLabel" aria-label="@CloseLabel" @onclick="OnDismiss"><NxtIcon Name="x" /></button>
+                </div>
+            }
+            else if (!string.IsNullOrWhiteSpace(Title)) { <h2>@Title</h2> }
             @ChildContent
         </section>
     </div>
@@ -17,7 +27,38 @@
     [Parameter] public bool IsOpen { get; set; }
     [Parameter] public string? Title { get; set; }
     [Parameter] public string? Eyebrow { get; set; }
+    /// <summary>What the sheet is, for screen readers, when it shows no title.</summary>
+    [Parameter] public string? Label { get; set; }
+    /// <summary>The bar at the top that says it can be pulled down.</summary>
+    [Parameter] public bool Handle { get; set; } = true;
+    /// <summary>Set it to have a close button beside the title.</summary>
+    [Parameter] public string? CloseLabel { get; set; }
+    /// <summary>Moves the focus into the sheet when it opens, so Escape closes it: a CSS selector of something inside, or "" for the
+    /// sheet itself. It goes back to the button that opened the sheet afterwards. Null leaves all of this alone, for an app that does this itself.</summary>
+    [Parameter] public string? Focus { get; set; }
     [Parameter] public string CssClass { get; set; } = "";
     [Parameter] public EventCallback OnDismiss { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private ElementReference sheet;
+    private bool wasOpen;
+
+    // Without Focus there is no handler at all: each key typed in the sheet would draw it again.
+    private EventCallback<KeyboardEventArgs> KeyDown => Focus is null ? default
+        : EventCallback.Factory.Create<KeyboardEventArgs>(this, e => e.Key == "Escape" ? OnDismiss.InvokeAsync() : Task.CompletedTask);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (IsOpen == wasOpen) return;
+        wasOpen = IsOpen;
+        if (Focus is null) return;
+        if (IsOpen) await JS.InvokeVoidAsync("nxtOverlay.focusIn", sheet, Focus);
+        else await JS.InvokeVoidAsync("nxtOverlay.focusBack");
+    }
+
+    // Most apps take the whole sheet away instead of setting IsOpen.
+    public async ValueTask DisposeAsync()
+    {
+        if (wasOpen && Focus is not null) await JS.InvokeVoidAsync("nxtOverlay.focusBack");
+    }
 }

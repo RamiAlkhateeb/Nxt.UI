@@ -1,0 +1,39 @@
+@namespace Nxt.UI.Components
+@inject IJSRuntime JS
+
+@* A recording of the taps that put the app on the Home Screen, with the steps below it. nxt-install.js plays it and marks the
+   step it is at; tapping a step goes there. *@
+<div class="nxt-film" @ref="root">
+    <div class="nxt-film-screen">
+        <video poster="@Poster" data-video="@Video" width="@Width" height="@Height" style="aspect-ratio:@Width/@Height" muted loop playsinline aria-label="@Label"></video>
+        <button type="button" class="nxt-film-toggle" aria-label="@PlayLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.500-6.500z" /></svg></button>
+    </div>
+    <ol>
+        @foreach (var step in Steps)
+        {
+            <li @key="step"><button type="button" data-at="@step.At.ToString(System.Globalization.CultureInfo.InvariantCulture)"><span><NxtStepText Text="@step.Text" /></span></button></li>
+        }
+    </ol>
+</div>
+
+@code {
+    /// <param name="At">The second of the recording the step starts at.</param>
+    /// <param name="Text">See <see cref="NxtStepText"/>.</param>
+    public sealed record Step(double At, string Text);
+
+    [Parameter, EditorRequired] public IReadOnlyList<Step> Steps { get; set; } = [];
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public string PlayLabel { get; set; } = "";
+    [Parameter] public string Video { get; set; } = "install/iphone.mp4";
+    /// <summary>The picture shown before it plays, and instead of it where it can't.</summary>
+    [Parameter] public string Poster { get; set; } = "install/iphone.jpg";
+    [Parameter] public int Width { get; set; } = 928;
+    [Parameter] public int Height { get; set; } = 800;
+
+    private ElementReference root;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await JS.InvokeVoidAsync("nxtInstall.play", root);
+    }
+}

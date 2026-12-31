@@ -5,6 +5,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Nxt.UI</RootNamespace>
+    <!-- The feedback Worker and the tests are not part of the library. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);feedback-worker/**;tests/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>

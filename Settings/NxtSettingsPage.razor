@@ -4,7 +4,7 @@
 @implements IDisposable
 
 @* The family settings page. Every app shows the same cards in the same order:
-   app-specific sections → language → appearance → AI → install → about. *@
+   app-specific sections → language → appearance → AI → install → feedback → about. *@
 <div class="nxt-settings" dir="@Locale.Direction">
     <NxtPageHeader Icon="settings" Title="@L["settings_title"]" Subtitle="@L["settings_subtitle"]" BackHref="@BackHref" BackLabel="@L["back"]" />
     <div class="nxt-settings-sections">
@@ -13,6 +13,7 @@
         <ThemeSection />
         @if (ShowAi) { <AiSection /> }
         <InstallSection Href="@InstallHref" />
+        @if (ShowFeedback) { <NxtFeedbackSection /> }
         <AboutSection>@AboutContent</AboutSection>
     </div>
 </div>
@@ -21,6 +22,8 @@
     [Parameter] public RenderFragment? AppSections { get; set; }
     [Parameter] public RenderFragment? AboutContent { get; set; }
     [Parameter] public bool ShowAi { get; set; } = true;
+    /// <summary>For an app that the feedback Worker knows.</summary>
+    [Parameter] public bool ShowFeedback { get; set; }
     [Parameter] public string? InstallHref { get; set; }
     [Parameter] public string? BackHref { get; set; }
 

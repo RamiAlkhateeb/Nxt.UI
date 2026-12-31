@@ -1,0 +1,162 @@
+@namespace Nxt.UI.Components
+@using System.Text.Json
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+
+@* The form that sends feedback to the developer. It shows nothing until OpenAsync, or until its page is opened with ?feedback=problem
+   (the link after an error). It needs nxt.css and nxt-overlay.js, and none of the services of AddNxtUi. *@
+@if (draft is not null)
+{
+    <NxtDialog @ref="dialog" CssClass="@($"nxt-feedback {CssClass}")" TitleId="nxt-feedback-title" Focus="@focus" OnClosed="Closed">
+        <div class="nxt-feedback-in" dir="@(Language == "ar" ? "rtl" : "ltr")" lang="@Language">
+            <div class="nxt-feedback-head">
+                <h2 id="nxt-feedback-title" tabindex="-1" @ref="heading">@(number is null ? T.FormTitle : T.Sent)</h2>
+                <button type="button" class="nxt-feedback-close" aria-label="@T.Close" @onclick="CloseAsync"><NxtIcon Name="x" /></button>
+            </div>
+            @if (number is not null)
+            {
+                <div class="nxt-feedback-sent" role="status">
+                    <span aria-hidden="true"><NxtIcon Name="check" /></span>
+                    <p>@(hadEmail ? T.SentWithEmail : T.SentWithout)</p>
+                    <p>@NumberParts[0]<bdi class="nxt-feedback-number">@number</bdi>@NumberParts[1]</p>
+                </div>
+                <NxtButton OnClick="CloseAsync">@T.Close</NxtButton>
+            }
+            else
+            {
+                <form novalidate @onsubmit="SendAsync">
+                    <NxtSegmented TValue="FeedbackKind" Label="@T.FormTitle" Value="@draft.Kind" ValueChanged="@(kind => KeepAsync(draft with { Kind = kind }))"
+                                  Options="@([.. Enum.GetValues<FeedbackKind>().Select(kind => (kind, T.Kinds[(int)kind]))])" />
+                    <label class="nxt-label" for="nxt-feedback-text">@T.Questions[(int)draft.Kind]</label>
+                    <textarea id="nxt-feedback-text" class="nxt-input" rows="5" maxlength="@FeedbackDraft.MaxText" dir="auto" placeholder="@T.Hints[(int)draft.Kind]" disabled="@sending"
+                              value="@draft.Text" @oninput='e => KeepAsync(draft with { Text = e.Value as string ?? "" })'></textarea>
+                    <label class="nxt-label" for="nxt-feedback-email">@T.Email <span>@T.EmailNote</span></label>
+                    <NxtTextInput Id="nxt-feedback-email" Type="email" dir="ltr" maxlength="200" autocomplete="email" Placeholder="name@example.com" Disabled="@sending"
+                                  aria-invalid="@(problem == T.BadEmail ? "true" : null)" Value="@draft.Email" ValueChanged="@(email => KeepAsync(draft with { Email = email }))" />
+                    @* Only programs see and fill in this one. *@
+                    <input class="nxt-feedback-hidden" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" @bind="website" />
+                    @if (draft.Kind == FeedbackKind.Problem)
+                    {
+                        <label class="nxt-feedback-include"><input type="checkbox" @bind="include" /> @T.Include</label>
+                        @if (include)
+                        {
+                            <details>
+                                <summary>@T.ShowDetails</summary>
+                                <dl>
+                                    @foreach (var (name, value) in Shown) { <dt>@name</dt><dd><bdi>@value</bdi></dd> }
+                                </dl>
+                            </details>
+                        }
+                    }
+                    @if (problem is not null) { <p class="nxt-feedback-problem" role="alert">@problem</p> }
+                    <NxtButton Type="submit" Disabled="@(!draft.CanSend)" Busy="@sending">@(sending ? T.Sending : T.Send)</NxtButton>
+                </form>
+            }
+        </div>
+    </NxtDialog>
+}
+
+@code {
+    /// <summary>The app's name in the Worker: makdous, nxttask, radio or matmoura.</summary>
+    [Parameter, EditorRequired] public string App { get; set; } = "";
+    /// <summary>As the person knows it.</summary>
+    [Parameter, EditorRequired] public string AppName { get; set; } = "";
+    [Parameter] public string Language { get; set; } = "en";
+    /// <summary>Without one it is read from version.json, with nxt.js.</summary>
+    [Parameter] public string? Version { get; set; }
+    [Parameter] public string CssClass { get; set; } = "";
+
+    private const string StorageKey = "nxt.feedback";
+
+    private NxtDialog? dialog;
+    private ElementReference heading;
+    private FeedbackDraft? draft; // null while the form is closed
+    private Surroundings around = new("", "", true);
+    private string? version, from, focus, number, problem;
+    private string website = "";
+    private bool include = true, sending, hadEmail, justSent;
+
+    private sealed record Surroundings(string Device, string Screen, bool Online);
+
+    private FeedbackTexts T => FeedbackTexts.For(Language);
+    private string[] NumberParts => T.Number.Split("{0}");
+    private FeedbackDetails Details => new(version, from ?? "/" + Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0], around.Device, around.Screen, Language);
+
+    private IEnumerable<(string Name, string Value)> Shown => new (string Name, string? Value)[]
+    {
+        (T.DetailApp, AppName), (T.DetailVersion, Details.Version), (T.DetailPage, Details.Page), (T.DetailDevice, Details.Device),
+        (T.DetailScreen, Details.Screen), (T.DetailLanguage, Details.Language)
+    }.Where(detail => !string.IsNullOrEmpty(detail.Value)).Select(detail => (detail.Name, detail.Value!));
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (justSent)
+        {
+            justSent = false;
+            await heading.FocusAsync(); // what had the focus is gone
+        }
+        if (!firstRender || FeedbackClient.ReadLink(Nav.Uri) is not { } link) return;
+        // Taken out of the address, so that loading the page again doesn't open the form again.
+        Nav.NavigateTo(Nav.GetUriWithQueryParameters(new Dictionary<string, object?> { ["feedback"] = null, ["from"] = null }), replace: true);
+        await OpenAsync(link.Kind, link.From);
+    }
+
+    /// <summary>What was written before and not sent is still in it.</summary>
+    public async Task OpenAsync(FeedbackKind kind, string? from = null)
+    {
+        if (draft is not null) return;
+        around = await JS.InvokeAsync<Surroundings>("nxtOverlay.surroundings");
+        version = Version ?? await ReadVersionAsync();
+        (this.from, number, problem, website, include, sending) = (from, null, null, "", true, false);
+        var opened = (await ReadDraftAsync() ?? FeedbackDraft.New(kind)) with { Kind = kind };
+        // Starting in the field selects what is in it, and one wrong key would erase it.
+        focus = opened.Text == "" ? "nxt-feedback-text" : null;
+        draft = opened;
+        StateHasChanged();
+    }
+
+    private async Task<string?> ReadVersionAsync()
+    {
+        try { return await JS.InvokeAsync<string?>("nxt.getVersion"); }
+        catch (JSException) { return null; }
+    }
+
+    private async Task<FeedbackDraft?> ReadDraftAsync()
+    {
+        try { return await JS.InvokeAsync<string?>("localStorage.getItem", StorageKey) is { Length: > 0 } json && JsonSerializer.Deserialize<FeedbackDraft>(json) is { Id: not null, Text: not null, Email: not null } kept ? kept : null; }
+        catch (Exception e) when (e is JSException or JsonException) { return null; }
+    }
+
+    private async Task KeepAsync(FeedbackDraft changed)
+    {
+        (draft, problem) = (changed, null);
+        try
+        {
+            if (changed.Text == "" && changed.Email == "") await JS.InvokeVoidAsync("localStorage.removeItem", StorageKey);
+            else await JS.InvokeVoidAsync("localStorage.setItem", StorageKey, JsonSerializer.Serialize(changed));
+        }
+        catch (JSException) { } // storage is full or blocked: it stays as long as the form is open
+    }
+
+    private async Task SendAsync()
+    {
+        if (sending || draft is not { CanSend: true } sent) return;
+        if (!sent.HasGoodEmail) { problem = T.BadEmail; return; }
+        around = await JS.InvokeAsync<Surroundings>("nxtOverlay.surroundings");
+        if (!around.Online) { problem = T.Offline; return; }
+        (sending, problem) = (true, null);
+        StateHasChanged();
+        var (result, itsNumber) = await FeedbackClient.SendAsync(App, sent, include ? Details : null, website);
+        sending = false;
+        if (result == FeedbackResult.Sent)
+        {
+            try { await JS.InvokeVoidAsync("localStorage.removeItem", StorageKey); } catch (JSException) { }
+            if (draft is not null) (number, hadEmail, justSent) = (itsNumber, sent.Email.Trim() != "", true);
+        }
+        else problem = result switch { FeedbackResult.TooMany => T.TooMany, FeedbackResult.BadEmail => T.BadEmail, _ => T.Failed };
+    }
+
+    private Task CloseAsync() => dialog?.CloseAsync() ?? Task.CompletedTask;
+
+    private void Closed() => draft = null;
+}

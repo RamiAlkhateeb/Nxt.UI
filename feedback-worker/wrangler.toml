@@ -1,0 +1,17 @@
+# Emails the feedback that people send from the apps to the developer. Set-up is in the README of this folder.
+name = "nxt-feedback"
+main = "index.mjs"
+compatibility_date = "2026-12-01"
+
+# Two secrets, never written here: RESEND_API_KEY and FEEDBACK_TO (the developer's address).
+
+# At most 5 messages a minute from one visitor, and 20 from everyone together.
+[[ratelimits]]
+name = "PER_VISITOR"
+namespace_id = "6201"
+simple = { limit = 5, period = 60 }
+
+[[ratelimits]]
+name = "EVERYONE"
+namespace_id = "6202"
+simple = { limit = 20, period = 60 }

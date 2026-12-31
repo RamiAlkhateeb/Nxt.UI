@@ -63,5 +63,19 @@ window.nxtOverlay = {
     setTimeout(() => {
       if (opener?.isConnected && opener !== document.body && (!document.activeElement || document.activeElement === document.body)) opener.focus({ preventScroll: true });
     });
+  },
+
+  /** What a report of a problem says about the device: "iPhone · Safari 27", the window's size, and whether there is a connection. */
+  surroundings() {
+    const ua = navigator.userAgent, find = rules => rules.find(([rule]) => rule.test(ua));
+    const touchMac = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1; // an iPad says it is a Mac
+    const device = touchMac ? "iPad" : find([[/iPhone/, "iPhone"], [/iPad/, "iPad"], [/Android/, "Android"], [/Windows/, "Windows"], [/Macintosh/, "Mac"], [/CrOS/, "ChromeOS"], [/Linux/, "Linux"]])?.[1];
+    const browser = find([[/Edg\w*\/(\d+)/, "Edge"], [/OPR\/(\d+)/, "Opera"], [/SamsungBrowser\/(\d+)/, "Samsung Internet"], [/(?:Firefox|FxiOS)\/(\d+)/, "Firefox"], [/(?:Chrome|CriOS)\/(\d+)/, "Chrome"], [/Version\/(\d+).*Safari/, "Safari"]]);
+    const installed = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+    return {
+      device: [device, browser && `${browser[1]} ${ua.match(browser[0])[1]}`, installed && "installed"].filter(Boolean).join(" · "),
+      screen: `${innerWidth} × ${innerHeight}`,
+      online: navigator.onLine
+    };
   }
 };
